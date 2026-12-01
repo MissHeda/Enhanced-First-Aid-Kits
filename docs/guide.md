@@ -468,7 +468,8 @@ are loaded.
 ## Restyling EFAK from another mod
 
 A look-only mod (new models, pictures, window colours) needs no copy of EFAK and no patched file. It
-loads after EFAK and changes values only, so it keeps working through EFAK updates:
+loads after EFAK and changes values only, so it keeps working through EFAK updates. `EFAK_Theme`
+needs EFAK 1.4.0 or later:
 
 ```cpp
 class CfgPatches {
