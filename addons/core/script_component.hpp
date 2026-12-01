@@ -99,5 +99,7 @@
 // Limits for contents coming from outside the mission (profile, clipboard, other modpacks).
 #define EFAK_RESTORE_MAX_DEPTH      3       // kits packed inside kits
 #define EFAK_RESTORE_MAX_NESTED     16      // packed kits that get an instance of their own, per kit
-#define EFAK_RESTORE_MAX_ENTRIES    64      // contents entries read per kit
+// Entries are distinct item classes. The MFAK+ stocked for ACM Extended already starts with 75, so
+// the limit has to leave room for a well stocked kit plus whatever a player adds to it.
+#define EFAK_RESTORE_MAX_ENTRIES    256     // contents entries read per kit
 #define EFAK_RESTORE_MAX_COUNT      1000    // items per contents entry

@@ -62,6 +62,10 @@ private _allowance = createHashMap;
 
 private _kept = [];
 
+if (count _tree > EFAK_RESTORE_MAX_ENTRIES) then {
+    WARNING_3("Contents for '%1' have %2 entries, only the first %3 are read.",_instance,count _tree,EFAK_RESTORE_MAX_ENTRIES);
+};
+
 {
     if !(_x isEqualType [] && {_x isEqualTypeParams ["", 0]}) then {continue};
 
