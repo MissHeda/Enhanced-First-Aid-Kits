@@ -44,6 +44,14 @@ class EFAK_Excluded {
     };
 };
 
+// ACM Extended 1.3 renamed every ACM_ class to ACME_. Kits and ACE Arsenal loadouts saved before then
+// get the new classes where an ACME_ one stands for an ACM_ one that is gone (efak_core_fnc_migrateClass).
+class EFAK_Renamed {
+    class ACME {
+        prefixes[] = {{"ACM_", "ACME_"}};
+    };
+};
+
 // ACM Extended 1.3.2's own conditions and statements, which already ask EFAK. The ACM compat changes
 // these for plain ACM, with ACM_ classes that ACM Extended no longer has.
 class ACE_Medical_Treatment_Actions {

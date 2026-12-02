@@ -28,6 +28,8 @@ private _counts = createHashMap;
 
     _count = floor _count;
     if (_class isEqualTo "" || {_count <= 0}) then {continue};
+    // Saved before its mod renamed it (efak_core_fnc_migrateClass).
+    _class = [_class] call FUNC(migrateClass);
     if (isNull (_class call CBA_fnc_getItemConfig)) then {
         continue;
     };

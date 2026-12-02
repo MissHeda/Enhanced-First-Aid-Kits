@@ -1,4 +1,5 @@
 // Arsenal session
+PREP(migrateSavedLoadouts);
 PREP(onDisplayOpened);
 PREP(onDisplayClosed);
 PREP(onKeyDown);

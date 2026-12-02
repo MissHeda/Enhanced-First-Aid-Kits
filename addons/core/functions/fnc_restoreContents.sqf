@@ -81,6 +81,8 @@ if (count _tree > EFAK_RESTORE_MAX_ENTRIES) then {
     _count = floor (_count min EFAK_RESTORE_MAX_COUNT);
     if (_count <= 0) then {continue};
 
+    // Saved before its mod renamed it (efak_core_fnc_migrateClass).
+    _class = [_class] call FUNC(migrateClass);
     private _config = _class call CBA_fnc_getItemConfig;
     if (isNull _config) then {
         continue;

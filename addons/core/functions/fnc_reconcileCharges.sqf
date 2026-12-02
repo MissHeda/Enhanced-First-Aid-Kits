@@ -36,6 +36,8 @@ private _valid = [];
 
     _x params [["_class", "", [""]], ["_rounds", 0, [0]]];
 
+    _class = [_class] call FUNC(migrateClass);
+
     private _size = [_class] call FUNC(getMagazineSize);
 
     if (_size > 1 && {_rounds >= 1} && {_rounds < _size}) then {
