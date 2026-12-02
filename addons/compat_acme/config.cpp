@@ -48,6 +48,12 @@ class EFAK_Excluded {
 // get the new classes where an ACME_ one stands for an ACM_ one that is gone (efak_core_fnc_migrateClass).
 class EFAK_Renamed {
     class ACME {
+        // Renamed to another name than ACME_ + the old one.
+        classes[] = {
+            {"ACM_Vial_HTS3", "ACME_HTSBag"},
+            {"ACM_Mannitol_100", "ACME_MannitolVial"},
+            {"ACM_CaCl2_10", "ACME_Vial_CalciumChloride"}
+        };
         prefixes[] = {{"ACM_", "ACME_"}};
     };
 };

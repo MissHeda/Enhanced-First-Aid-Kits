@@ -28,6 +28,15 @@ class CfgPatches {
 
 #include "CfgEFAKKits.hpp"
 
+// The way back from ACM Extended 1.3's ACME_ classes (see efak_compat_acme), for a profile that plays
+// plain ACM again: its kits and arsenal loadouts were carried over to ACME_ there. Only where the ACME_
+// class is gone and plain ACM has the ACM_ one, so it never fires with ACM Extended loaded.
+class EFAK_Renamed {
+    class ACM {
+        prefixes[] = {{"ACME_", "ACM_"}};
+    };
+};
+
 // Filled syringes keep the drawn dose as their rounds and are meant to be used, not stored: ACM
 // looks for them only among the magazines on the unit, so one in a kit could never be given.
 class EFAK_Excluded {
