@@ -1,0 +1,85 @@
+// EFAK 1.4.3 + ACM Extended 1.3 - automatic in-game test. Paste into the debug console, Local Exec, in SP.
+// Changes the player's inventory and adds then removes one test loadout in ACE Arsenal.
+// Result: hint, RPT ("EFAK-TEST") and clipboard.
+0 spawn {
+    private _log = [];
+    private _ok = 0; private _fail = 0;
+    private _check = {
+        params ["_name", "_pass", ["_info", ""]];
+        if (_pass) then {_ok = _ok + 1} else {_fail = _fail + 1};
+        private _line = format ["%1 %2 %3", ["FAIL", "ok  "] select _pass, _name, _info];
+        _log pushBack _line; diag_log ("EFAK-TEST " + _line);
+    };
+    private _clear = {
+        {player removeMagazines _x} forEach ["ACME_OxygenTank_255", "ACME_OxygenTank_425", "ACME_OxygenTank_255_Empty", "ACME_OxygenTank_425_Empty"];
+        removeBackpack player; player addBackpack "B_Carryall_mcamo";
+    };
+    private _patient = (group player) createUnit ["B_Soldier_F", player getPos [2, getDir player], [], 0, "NONE"];
+    sleep 1;
+
+    // Config and renames
+    ["BVM condition is ACME's", "'portable'" in getText (configFile >> "ace_medical_treatment_actions" >> "UseBVM_PortableOxygen" >> "condition")] call _check;
+    ["Syringe condition is ACME's", "ACME_Syringe_10" in getText (configFile >> "ace_medical_treatment_actions" >> "UseSyringe_10" >> "condition")] call _check;
+    if (isNil "efak_core_fnc_migrateClass") then {["renames (efak_core_fnc_migrateClass)", false, "missing"] call _check} else {
+    {
+        _x params ["_in", "_want"];
+        private _got = [_in] call efak_core_fnc_migrateClass;
+        [format ["rename %1", _in], _got isEqualTo _want, _got] call _check;
+    } forEach [["ACM_PressureBandage", "ACME_PressureBandage"], ["ACM_Mannitol_100", "ACME_MannitolVial"], ["acm_vial_hts3", "ACME_HTSBag"], ["ACE_fieldDressing", "ACE_fieldDressing"], ["ACM_MedicalSupplyCrate_Basic", "ACM_MedicalSupplyCrate_Basic"], ["", ""], ["Quatsch", "Quatsch"]];
+    private _parsed = ["ACM_PressureBandage 5 ACM_Vial_HTS3 1 Quatsch 3"] call efak_core_fnc_parseContents;
+    ["old kit contents", _parsed isEqualTo [["ACME_PressureBandage", 5], ["ACME_HTSBag", 1]], str _parsed] call _check;
+
+    };
+
+    // Loose tanks: M9, then D (the bug report)
+    {
+        _x params ["_tank", "_full"];
+        call _clear;
+        player addItemToBackpack "ACME_NRBMask"; player addItemToBackpack "ACME_PocketBVM";
+        player addMagazine [_tank, _full];
+        [format ["NRB source, loose %1", _tank], ([player, _patient] call ACME_fnc_nrbOxygenSource) isEqualTo player] call _check;
+        [format ["BVM portable, loose %1", _tank], [player, _patient, "portable"] call ACME_fnc_bvmOxygenSourceAllowed] call _check;
+        private _drew = [player] call ACM_breathing_fnc_useOxygenTankReserve;
+        private _left = (magazinesAmmo player select {(_x select 0) == _tank}) apply {_x select 1};
+        [format ["draw, loose %1", _tank], _drew && {_left isEqualTo [_full - 1]}, str _left] call _check;
+    } forEach [["ACME_OxygenTank_255", 170], ["ACME_OxygenTank_425", 283]];
+
+    // Tank only in a kit
+    call _clear;
+    player addItemToBackpack "efak_MFAKPlus";
+    private _t = time + 20;
+    waitUntil {sleep 0.5; time > _t || {(([player] call efak_core_fnc_getCarriedKits) findIf {count ([_x] call efak_core_fnc_getContents) > 0}) >= 0}};
+    private _kit = ([player] call efak_core_fnc_getCarriedKits) param [0, ""];
+    ["MFAK+ is a filled kit", _kit isNotEqualTo "" && {count ([_kit] call efak_core_fnc_getContents) > 0}, _kit] call _check;
+    ["tank in kit counted", ([player, "ACME_OxygenTank_425"] call ACME_fnc_itemCount) > 0] call _check;
+    ["NRB source, tank in kit", ([player, _patient] call ACME_fnc_nrbOxygenSource) isEqualTo player] call _check;
+    ["BVM portable, tank in kit", [player, _patient, "portable"] call ACME_fnc_bvmOxygenSourceAllowed] call _check;
+    ["draw from kit", [player] call ACM_breathing_fnc_useOxygenTankReserve] call _check;
+    ["tank stays in kit", ((magazinesAmmo player) findIf {"OxygenTank" in (_x select 0)}) < 0 && {([player, "ACME_OxygenTank_425"] call ACME_fnc_itemCount) > 0}] call _check;
+    ["syringe in kit counted", ([player, "ACME_Syringe_10"] call ACME_fnc_itemCount) > 0] call _check;
+    ["AED in kit counted", ([player, "ACME_AED"] call ACME_fnc_itemCount) > 0] call _check;
+
+    if (isNil "efak_arsenal_fnc_migrateSavedLoadouts") then {["arsenal migration", false, "missing"] call _check} else {
+    // ACE Arsenal loadout saved before the rename
+    private _key = "ace_arsenal_saved_loadouts";
+    private _old = getUnitLoadout player;
+    (_old select 5) set [1, [["ACM_PressureBandage", 5], ["ACM_Vial_HTS3", 1]]];
+    private _saved = profileNamespace getVariable [_key, []];
+    _saved pushBack ["EFAK-TEST", _old];
+    profileNamespace setVariable [_key, _saved];
+    call efak_arsenal_fnc_migrateSavedLoadouts;
+    private _entry = (profileNamespace getVariable [_key, []]) select {(_x select 0) == "EFAK-TEST"};
+    private _items = if (_entry isEqualTo []) then {[]} else {(_entry select 0 select 1) select 5 select 1};
+    ["arsenal loadout carried over", _items isEqualTo [["ACME_PressureBandage", 5], ["ACME_HTSBag", 1]], str _items] call _check;
+    ["profile keeps a backup", !isNil {profileNamespace getVariable "efak_arsenal_loadoutsBeforeRename"}] call _check;
+    profileNamespace setVariable [_key, (profileNamespace getVariable [_key, []]) select {(_x select 0) != "EFAK-TEST"}];
+    saveProfileNamespace;
+
+    };
+
+    deleteVehicle _patient;
+    private _text = format ["EFAK-TEST: %1 ok, %2 FAIL", _ok, _fail] + endl + (_log joinString endl);
+    copyToClipboard _text;
+    hint _text;
+    diag_log ("EFAK-TEST " + format ["%1 ok, %2 FAIL", _ok, _fail]);
+};
