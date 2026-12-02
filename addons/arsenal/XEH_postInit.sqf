@@ -3,6 +3,9 @@
 
 if !(hasInterface) exitWith {};
 
+// Loadouts saved before a mod renamed its classes (EFAK_Renamed), before anyone opens the arsenal.
+call FUNC(migrateSavedLoadouts);
+
 // After ACE's own postInit, so the medical button the kits would otherwise sit in already exists.
 [{
     call FUNC(applyCategorySetting);

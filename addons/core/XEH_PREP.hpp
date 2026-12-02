@@ -57,6 +57,8 @@ PREP(getItemName);
 PREP(getItemPicture);
 PREP(parseContents);
 PREP(normalizeContents);
+PREP(migrateClass);
+PREP(migrateData);
 PREP(getDefaultContents);
 
 // Instance pool

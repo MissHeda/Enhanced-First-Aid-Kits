@@ -18,10 +18,27 @@ ask EFAK when it is loaded (ACM Extended `docs/inventory-api.md`):
 | `ACME_fnc_itemCount [unit, class]` | `efak_medical_fnc_countItem` |
 | `ACME_fnc_itemTake [unit, class]` | `efak_medical_fnc_takeItem` |
 | `ACME_fnc_itemList [unit, mode]` | `efak_medical_fnc_listItems` |
-| portable oxygen (`useOxygenTankReserve`) | `efak_medical_fnc_drawCharge` |
+| portable oxygen, M9 and D (`ACME_fnc_oxygenTankCarried`, `useOxygenTankReserve`) | `efak_medical_fnc_countItem`, `efak_medical_fnc_drawCharge` |
 
-With such an ACM Extended, `efak_compat_acme` only sets the kits' default contents; it overrides
-nothing.
+With such an ACM Extended (1.3 and later), `efak_compat_acme`:
+
+- sets the kits' default contents, in ACME_ classes;
+- sets the interactions the ACM compat changes for plain ACM (syringes, BVM with portable oxygen,
+  oxygen refill, AED) back to ACM Extended's own, and the ACM compat's function overrides run ACM
+  Extended's own functions;
+- keeps the gas mask filter kit-aware, which ACM Extended still looks for loose only.
+
+## ACM_ to ACME_ (ACM Extended 1.3)
+
+ACM Extended 1.3 renamed every item class from `ACM_` to `ACME_`. Kits saved before then - in a
+loadout, respawn gear, an Eden attribute or a server's default contents - get the new class wherever
+the old one is gone and an `ACME_` one has its name (`efak_core_fnc_migrateClass`, registered in
+`EFAK_Renamed` by `efak_compat_acme`). The loadouts saved in ACE Arsenal are carried over once at
+mission start, loose items included; the profile keeps the old ones under
+`efak_arsenal_loadoutsBeforeRename`. Three classes got another name and are mapped one by one (HTS 3%,
+Mannitol push, calcium chloride). The way back is registered too (`efak_compat_acm`): a profile that
+plays plain ACM again gets its `ACM_` classes back. Whitelists and blacklists a server set with `ACM_` patterns are
+not rewritten.
 
 ## Older ACM Extended versions
 
@@ -36,7 +53,7 @@ removed in EFAK 1.0.2, once ACME 1.2.4 with the hooks was on the Workshop.
 | `efak_medical_fnc_countItem` | `[unit, class]` | loose + in the unit's kits that treatments may use `<NUMBER>` |
 | `efak_medical_fnc_takeItem` | `[unit, class]` | takes a loose one, else one out of a kit `<BOOL>` |
 | `efak_medical_fnc_listItems` | `[unit, mode]` | ACE's `uniqueItems` list plus the classes in usable kits `<ARRAY>` |
-| `efak_medical_fnc_drawCharge` | `[unit, magazineClass]` | one round from a multi-round magazine inside a kit, which stays there opened; rounds left, `-1` when no kit holds one `<NUMBER>` |
+| `efak_medical_fnc_drawCharge` | `[unit, magazineClass, emptyClass]` | one round from a multi-round magazine inside a kit, which stays there opened; rounds left, `-1` when no kit holds one `<NUMBER>` |
 | `efak_medical_fnc_useCharge` | `[unit, kitClass, magazineClass]` | the same for a given kit `<NUMBER>` |
 | `efak_core_fnc_getCarriedKits` | `[unit]` | kit instance classes the unit carries `<ARRAY>` |
 | `efak_core_fnc_getContents` | `[kitClass]` | `[[class, count], ...]` of that kit |
@@ -50,5 +67,5 @@ Notes:
 - A loose item is always taken before anything in a kit.
 - Per kit type the mission can switch "Treat out of this kit" off; the functions then ignore those
   kits.
-- Filled ACM syringes (`ACM_Syringe_*` magazines, the dose stored as rounds) never go into a kit
-  (`EFAK_Excluded` in `efak_compat_acm`).
+- Filled syringes (`ACM_Syringe_*` / `ACME_Syringe_*` magazines, the dose stored as rounds) never go
+  into a kit (`EFAK_Excluded` in `efak_compat_acm` and `efak_compat_acme`).
