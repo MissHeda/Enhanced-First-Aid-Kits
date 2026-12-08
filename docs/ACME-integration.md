@@ -41,8 +41,8 @@ loadout, respawn gear, an Eden attribute or a server's default contents - get th
 the old one is gone and an `ACME_` one has its name (`efak_core_fnc_migrateClass`, registered in
 `EFAK_Renamed` by `efak_compat_acme`). The loadouts saved in ACE Arsenal are carried over once at
 mission start, loose items included; the profile keeps the old ones under
-`efak_arsenal_loadoutsBeforeRename`. Three classes got another name and are mapped one by one (HTS 3%,
-Mannitol push, calcium chloride). The way back is registered too (`efak_compat_acm`): a profile that
+`efak_arsenal_loadoutsBeforeRename`. Four classes got another name and are mapped one by one (HTS 3%,
+Mannitol push, calcium chloride, the Guedel tube, now the OPA). The way back is registered too (`efak_compat_acm`): a profile that
 plays plain ACM again gets its `ACM_` classes back. Whitelists and blacklists a server set with `ACM_` patterns are
 not rewritten.
 

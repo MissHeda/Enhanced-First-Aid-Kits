@@ -62,7 +62,9 @@ class EFAK_Renamed {
         classes[] = {
             {"ACM_Vial_HTS3", "ACME_HTSBag"},
             {"ACM_Mannitol_100", "ACME_MannitolVial"},
-            {"ACM_CaCl2_10", "ACME_Vial_CalciumChloride"}
+            {"ACM_CaCl2_10", "ACME_Vial_CalciumChloride"},
+            // ACM Extended registers this with ACE (ACM_airway), but the class is gone, so ACE turns it down ("Item doesn't exist").
+            {"ACM_GuedelTube", "ACME_OPA"}
         };
         prefixes[] = {{"ACM_", "ACME_"}};
     };
