@@ -29,7 +29,7 @@ private _loose = _items findIf {([_unit, _x] call FUNC(countLoose)) > 0};
 
 if (_loose > -1) exitWith {_items select _loose};
 
-([_unit, _items] call FUNC(findInKits)) params ["_kitClass", "_itemClass"];
+([_unit, _items, KITS_ALL, false] call FUNC(findInKits)) params ["_kitClass", "_itemClass"];
 
 if (_kitClass isEqualTo "") exitWith {""};
 

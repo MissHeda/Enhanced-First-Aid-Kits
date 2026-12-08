@@ -27,6 +27,12 @@ With such an ACM Extended (1.3 and later), `efak_compat_acme`:
   oxygen refill, AED) back to ACM Extended's own, and the ACM compat's function overrides run ACM
   Extended's own functions;
 - keeps the gas mask filter kit-aware, which ACM Extended still looks for loose only.
+- lets sealed IV start kits (`ACME_IVStartKit_14g/16g/18g/20g`) packed in a kit count as what they
+  hold. ACM Extended looks for sealed ones loose in uniform, vest and backpack only
+  (`ACME_fnc_ivStartKitStock`), so a packed one used to be invisible. They are registered in `EFAK_Packs`
+  (prefix and the config array `ACME_ivStartKitContents`): `countItem`, `listItems` and ACE's item checks see
+  their contents, and `takeItem` opens one inside the kit when nothing loose or unpacked is left - one item is
+  taken, the rest stays in the kit (EFAK 1.4.4).
 
 ## ACM_ to ACME_ (ACM Extended 1.3)
 

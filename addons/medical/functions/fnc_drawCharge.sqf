@@ -24,7 +24,7 @@ params [["_unit", objNull, [objNull]], ["_itemClass", "", [""]], ["_emptyClass",
 
 if (isNull _unit || {_itemClass isEqualTo ""}) exitWith {-1};
 
-([_unit, [_itemClass]] call FUNC(findInKits)) params ["_kitClass", "_found"];
+([_unit, [_itemClass], KITS_ALL, false] call FUNC(findInKits)) params ["_kitClass", "_found"];
 
 if (_kitClass isEqualTo "") exitWith {-1};
 

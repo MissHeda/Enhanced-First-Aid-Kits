@@ -33,6 +33,16 @@ private _list = +([_unit, _mode] call FUNC(looseItems));
 
         if ([_class] call EFUNC(core,isKit)) then {continue};
 
+        // What a sealed pack holds is there for treatment too (fnc_takeFromKit opens it).
+        {
+            private _inner = isClass (configFile >> "CfgMagazines" >> _x);
+
+            if (_inner && {_mode == 0}) then {continue};
+            if (!_inner && {_mode == 2}) then {continue};
+
+            _list pushBackUnique _x;
+        } forEach ([_class] call FUNC(packContents));
+
         private _isMagazine = isClass (configFile >> "CfgMagazines" >> _class);
 
         if (_isMagazine && {_mode == 0}) then {continue};

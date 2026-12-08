@@ -25,7 +25,7 @@ params [["_unit", objNull, [objNull]], ["_emptyClass", "", [""]], ["_fullClass",
 
 _texts params [["_progressText", ""], ["_doneText", ""], ["_cancelText", ""]];
 
-([_unit, [_emptyClass]] call FUNC(findInKits)) params ["_kitClass"];
+([_unit, [_emptyClass], KITS_ALL, false] call FUNC(findInKits)) params ["_kitClass"];
 
 if (_kitClass isEqualTo "") exitWith {false};
 

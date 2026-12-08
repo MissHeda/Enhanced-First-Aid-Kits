@@ -67,6 +67,13 @@ private _freshPerType = createHashMap;
             private _key = toLowerANSI _class;
             _fresh set [_key, (_fresh getOrDefault [_key, 0]) + _count];
             _ofType set [_key, (_ofType getOrDefault [_key, 0]) + _count];
+
+            // A sealed pack counts as what it holds too: taking one of those opens it (fnc_takeFromKit).
+            {
+                private _inner = toLowerANSI _x;
+                _fresh set [_inner, (_fresh getOrDefault [_inner, 0]) + _count];
+                _ofType set [_inner, (_ofType getOrDefault [_inner, 0]) + _count];
+            } forEach ([_class] call FUNC(packContents));
         } forEach (EGVAR(core,contents) getOrDefault [toLowerANSI _x, []]);
     } forEach _kits;
 } forEach [[_carried, ""], [_ground, "@ground"]];

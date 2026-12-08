@@ -1,4 +1,4 @@
-// EFAK 1.4.3 + ACM Extended 1.3 - automatic in-game test. Paste into the debug console, Local Exec, in SP.
+// EFAK 1.4.4 + ACM Extended 1.3 - automatic in-game test. Paste into the debug console, Local Exec, in SP.
 // Changes the player's inventory and adds then removes one test loadout in ACE Arsenal.
 // Result: hint, RPT ("EFAK-TEST") and clipboard.
 0 spawn {
@@ -58,6 +58,38 @@
     ["tank stays in kit", ((magazinesAmmo player) findIf {"OxygenTank" in (_x select 0)}) < 0 && {([player, "ACME_OxygenTank_425"] call ACME_fnc_itemCount) > 0}] call _check;
     ["syringe in kit counted", ([player, "ACME_Syringe_10"] call ACME_fnc_itemCount) > 0] call _check;
     ["AED in kit counted", ([player, "ACME_AED"] call ACME_fnc_itemCount) > 0] call _check;
+
+    // Sealed IV start kits packed in a kit (EFAK 1.4.4, EFAK_Packs): count as what they hold, opened in the kit
+    private _pack = "ACME_IVStartKit_16g";
+    private _packHolds = getArray (configFile >> "CfgWeapons" >> _pack >> "ACME_ivStartKitContents");
+    ["IV start kit has contents", "ACME_IV_16g" in _packHolds, str _packHolds] call _check;
+    {player removeItems _x} forEach (["ACME_IV_16g", _pack] + _packHolds);
+    [_kit, [[_pack, 2]]] call efak_core_fnc_setContents;
+    sleep 1;
+    private _ofKit = {([_kit] call efak_core_fnc_getContents) select {(_x select 0) == (_this select 0)} apply {_x select 1}};
+    private _per = {_x == "ACME_IV_16g"} count _packHolds;
+    ["packed IV kit: catheters counted", ([player, "ACME_IV_16g"] call ACME_fnc_itemCount) == 2 * _per, str ([player, "ACME_IV_16g"] call ACME_fnc_itemCount)] call _check;
+    ["packed IV kit: listed", "ACME_IV_16g" in ([player, 0] call ACME_fnc_itemList)] call _check;
+    ["packed IV kit: ACE hasItem", [player, player, ["ACME_IV_16g"]] call ace_medical_treatment_fnc_hasItem] call _check;
+    ["packed IV kit: take", [player, "ACME_IV_16g"] call ACME_fnc_itemTake] call _check;
+    sleep 1;
+    ["packed IV kit: one pack opened", ([_pack] call _ofKit) isEqualTo [1], str ([_kit] call efak_core_fnc_getContents)] call _check;
+    private _rest = _packHolds - ["ACME_IV_16g"];
+    ["packed IV kit: rest stays in kit", (_rest arrayIntersect _rest) findIf {private _c = _x; ([_c] call _ofKit) isNotEqualTo [{_x == _c} count _rest]} < 0, str ([_kit] call efak_core_fnc_getContents)] call _check;
+    ["packed IV kit: nothing loose", !("ACME_IV_16g" in items player) && {!(_pack in items player)}] call _check;
+    ["packed IV kit: one catheter less", ([player, "ACME_IV_16g"] call ACME_fnc_itemCount) == 2 * _per - 1] call _check;
+    // The opened pack's catheters go first, the second pack stays sealed until they are used up.
+    if (_per > 1) then {
+        [player, "ACME_IV_16g"] call ACME_fnc_itemTake;
+        sleep 1;
+        ["packed IV kit: opened pack used first", ([_pack] call _ofKit) isEqualTo [1], str ([_kit] call efak_core_fnc_getContents)] call _check;
+    };
+    private _takes = 1 + ([0, 1] select (_per > 1));
+    while {_takes < 2 * _per && {[player, "ACME_IV_16g"] call ACME_fnc_itemTake}} do {_takes = _takes + 1; sleep 0.5};
+    sleep 1;
+    ["packed IV kit: every catheter taken", _takes == 2 * _per, str _takes] call _check;
+    ["packed IV kit: both packs opened", ([_pack] call _ofKit) isEqualTo [] && {([player, "ACME_IV_16g"] call ACME_fnc_itemCount) == 0}, str ([_kit] call efak_core_fnc_getContents)] call _check;
+    ["packed IV kit: no more to take", !([player, "ACME_IV_16g"] call ACME_fnc_itemTake)] call _check;
 
     if (isNil "efak_arsenal_fnc_migrateSavedLoadouts") then {["arsenal migration", false, "missing"] call _check} else {
     // ACE Arsenal loadout saved before the rename

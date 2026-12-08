@@ -44,6 +44,16 @@ class EFAK_Excluded {
     };
 };
 
+// A sealed IV start kit (14, 16, 18 and 20G) packed in a kit counts as what it holds, and taking one of
+// those opens it inside the kit, the rest staying there (efak_medical_fnc_packContents). ACM Extended
+// itself only looks for sealed ones loose in uniform, vest and backpack (ACME_fnc_ivStartKitStock).
+class EFAK_Packs {
+    class ACME {
+        prefixes[] = {"ACME_IVStartKit_"};
+        contents = "ACME_ivStartKitContents";
+    };
+};
+
 // ACM Extended 1.3 renamed every ACM_ class to ACME_. Kits and ACE Arsenal loadouts saved before then
 // get the new classes where an ACME_ one stands for an ACM_ one that is gone (efak_core_fnc_migrateClass).
 class EFAK_Renamed {
