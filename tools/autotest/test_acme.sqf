@@ -91,6 +91,19 @@
     ["packed IV kit: both packs opened", ([_pack] call _ofKit) isEqualTo [] && {([player, "ACME_IV_16g"] call ACME_fnc_itemCount) == 0}, str ([_kit] call efak_core_fnc_getContents)] call _check;
     ["packed IV kit: no more to take", !([player, "ACME_IV_16g"] call ACME_fnc_itemTake)] call _check;
 
+    // The IV minigame's own path (bug video): a 14G kit in an MFAK+, tray counts, inserting takes through
+    // ACME_fnc_treatmentSupplyTake with worn supplies only.
+    {player removeItems _x} forEach ["ACME_IVStartKit_14g", "ACME_IV_14g", "ACME_NARBOA", "ACME_AlcoholPrepPad"];
+    [_kit, [["ACME_IVStartKit_14g", 1]]] call efak_core_fnc_setContents;
+    sleep 1;
+    ["IV minigame: 14G in tray", ([player, "ACME_IV_14g", false] call ACME_fnc_itemCount) > 0] call _check;
+    ["IV minigame: band in tray", ([player, "ACME_NARBOA", false] call ACME_fnc_itemCount) > 0] call _check;
+    private _receipt = [player, _patient, ["ACME_IV_14g"], false, true] call ACME_fnc_treatmentSupplyTake;
+    ["IV minigame: insert takes a 14G", count _receipt == 4 && {(_receipt select 1) == "ACME_IV_14g"}, str _receipt] call _check;
+    if (count _receipt == 4) then {[_receipt, false] call ACME_fnc_treatmentSupplyRefund};
+    sleep 1;
+    ["IV minigame: kit opened in the MFAK+", !("ACME_IVStartKit_14g" in (([_kit] call efak_core_fnc_getContents) apply {_x select 0})), str ([_kit] call efak_core_fnc_getContents)] call _check;
+
     if (isNil "efak_arsenal_fnc_migrateSavedLoadouts") then {["arsenal migration", false, "missing"] call _check} else {
     // ACE Arsenal loadout saved before the rename
     private _key = "ace_arsenal_saved_loadouts";
