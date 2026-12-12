@@ -233,6 +233,13 @@ treatments, so those work out of a kit as they are. Their own extra checks do
 not see into a kit: with plain ACM, for example, BVM with portable oxygen is
 only offered for a tank that is loose in the inventory.
 
+With **Antistasi Ultimate**, `efak_compat_antistasi` (loads only with its
+arsenal) makes the rebels' stock count kits by their type: a kit stored in the
+arsenal is a plain IFAK, AFAK and so on, and comes out again filled like any
+new kit - what it held stays behind, as in ACE Arsenal. Loadouts saved in the
+vanilla arsenal (and Antistasi's, which uses it) name their kits by type as
+well, so a loadout with kits loads with them.
+
 ### Opened magazines
 
 Some supplies are magazines with several uses - ACE's painkillers, ACM's pill

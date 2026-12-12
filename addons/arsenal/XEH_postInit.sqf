@@ -6,6 +6,12 @@ if !(hasInterface) exitWith {};
 // Loadouts saved before a mod renamed its classes (EFAK_Renamed), before anyone opens the arsenal.
 call FUNC(migrateSavedLoadouts);
 
+// Kits in loadouts saved in the vanilla arsenal (and Antistasi's, which is built on it) go by their type.
+[missionNamespace, "arsenalOpened", {
+    params [["_display", displayNull]];
+    [_display] call FUNC(watchVanillaArsenal);
+}] call BIS_fnc_addScriptedEventHandler;
+
 // After ACE's own postInit, so the medical button the kits would otherwise sit in already exists.
 [{
     call FUNC(applyCategorySetting);
