@@ -240,6 +240,11 @@ new kit - what it held stays behind, as in ACE Arsenal. Loadouts saved in the
 vanilla arsenal (and Antistasi's, which uses it) name their kits by type as
 well, so a loadout with kits loads with them.
 
+The arms dealer sells the kits as well, in a category of their own
+(`efak_compat_antistasi_store`): IFAK 200, AFAK 500, MFAK 1500, MFAK+ 2500 and
+narc box 500, each filled like any new kit. Prices and stock are config, in
+`CfgHALsStore.hpp`.
+
 ### Opened magazines
 
 Some supplies are magazines with several uses - ACE's painkillers, ACM's pill

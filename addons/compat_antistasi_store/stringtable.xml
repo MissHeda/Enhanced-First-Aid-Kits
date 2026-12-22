@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="efak">
+    <Package name="compat_antistasi_store">
+        <Key ID="STR_efak_compat_antistasi_store_Category">
+            <English>First Aid Kits (EFAK)</English>
+        </Key>
+    </Package>
+</Project>
