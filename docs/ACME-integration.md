@@ -20,6 +20,20 @@ ask EFAK when it is loaded (ACM Extended `docs/inventory-api.md`):
 | `ACME_fnc_itemList [unit, mode]` | `efak_medical_fnc_listItems` |
 | portable oxygen, M9 and D (`ACME_fnc_oxygenTankCarried`, `useOxygenTankReserve`) | `efak_medical_fnc_countItem`, `efak_medical_fnc_drawCharge` |
 
+## Packing ACME 1.5.0 equipment
+
+With the default medical filter, all four first aid kits accept drag straps, gas mask filters and
+ventilator batteries at any charge. A battery saved at 37% stays at 37% when the kit is restored.
+The AFAK, MFAK and MFAK+ also accept the folded SKED and Talon if there is room. They need 65
+and 85 units of free capacity respectively. The stock IFAK holds 35.
+
+These exceptions use the kits' default whitelists. A mission that supplies its own whitelist
+replaces that default. To allow the same items, include `ACME_DragStraps`, `ACME_GasMaskFilter`,
+`ACME_VentBattery` and `ACME_VentBattery_*`, plus `ACME_SKED_Item` and `ACME_TestZone_Talon` for litters.
+Blacklists and packing limits still apply.
+
+## Compatibility addon
+
 With such an ACM Extended (1.3 and later), `efak_compat_acme`:
 
 - sets the kits' default contents, in ACME_ classes;
