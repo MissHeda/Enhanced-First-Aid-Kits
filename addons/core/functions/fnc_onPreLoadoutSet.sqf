@@ -162,4 +162,7 @@ private _queue = createHashMap;
 // CBA raises both events synchronously around setUnitLoadout, with nothing to tell one call from
 // another. The unit is the one place that connects them, and keeps two units apart when a handler
 // sets a loadout on somebody else in between.
-_unit setVariable [QGVAR(loadoutSetState), [_queue, _heldBefore]];
+// Until the second one has been, fnc_convertKits leaves the unit's kits alone: a caller in scheduled code (a respawn
+// script) can be suspended in between, and the kits would be given the default contents before the queue is there.
+// The Eden editor has no mission time and nothing that would convert them.
+_unit setVariable [QGVAR(loadoutSetState), [_queue, _heldBefore, if (is3DEN) then {-1} else {CBA_missionTime + EFAK_LOADOUT_SET_TIMEOUT}]];

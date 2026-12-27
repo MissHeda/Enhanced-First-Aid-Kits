@@ -30,6 +30,27 @@ if (GVAR(category) == ACE_BUTTON_MAG) exitWith {
     (toLowerANSI _class) in GVAR(compatibleMagazines)
 };
 
+// A button another mod registered shows what that mod listed for it. One item can be on two of them (both ammunition
+// tabs of GreenMag Rework), so the button's own list decides, not the one category fnc_getItemCategory gives.
+private _customIndex = [ACE_CUSTOM_BUTTONS] find GVAR(category);
+
+if (_customIndex > -1) exitWith {
+    private _items = GVAR(customItems) get _customIndex;
+
+    if (isNil "_items") then {
+        private _button = (missionNamespace getVariable [QACEGVAR(arsenal,customRightPanelButtons), []]) param [_customIndex, []];
+
+        _items = createHashMap;
+        {
+            _items set [toLowerANSI _x, true];
+        } forEach (_button param [0, []]);
+
+        GVAR(customItems) set [_customIndex, _items];
+    };
+
+    (toLowerANSI _class) in _items
+};
+
 private _category = [_class] call FUNC(getItemCategory);
 
 // A kit packed inside a kit belongs to ACE's kit button, which the tab stands in for - it reads

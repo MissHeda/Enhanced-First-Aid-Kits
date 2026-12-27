@@ -19,6 +19,12 @@
  * Public: No
  */
 
+// In one go, also when CBA_fnc_setLoadout was called in scheduled code: suspended halfway, the kits would be neither
+// held back (fnc_convertKits) nor have their contents waiting for them.
+if (canSuspend) exitWith {
+    [FUNC(onLoadoutSet), _this] call CBA_fnc_directCall;
+};
+
 params ["_unit"];
 
 if (isNull _unit) exitWith {};

@@ -81,6 +81,7 @@ GVAR(sortMode) = 0;
 GVAR(sortAscending) = true;
 GVAR(fillingSort) = false;
 GVAR(categoryCache) = createHashMap;
+GVAR(customItems) = createHashMap;   // index of a button another mod registered -> its items, lowercase, see matchesCategory
 GVAR(compatibleMagazines) = createHashMap;
 GVAR(buttonHandlerIds) = createHashMap;
 GVAR(settingDefaultsBox) = false;      // true while a script, not the player, sets the box

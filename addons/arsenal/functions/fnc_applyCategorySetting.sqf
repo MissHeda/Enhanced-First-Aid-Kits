@@ -86,3 +86,4 @@ if (_own) then {
 
 // Which button an item belongs to has just changed for every kit class.
 GVAR(categoryCache) = createHashMap;
+GVAR(customItems) = createHashMap;

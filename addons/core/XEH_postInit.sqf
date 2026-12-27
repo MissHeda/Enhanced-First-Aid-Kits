@@ -185,9 +185,12 @@ if (hasInterface) then {
 
         if (isNull _unit || {!local _unit}) exitWith {};
 
-        private _pending = _unit getVariable QGVAR(pendingConversions);
+        private _pending = _unit getVariable [QGVAR(pendingConversions), createHashMap];
 
-        if (isNil "_pending" || {(values _pending) findIf {_x isNotEqualTo []} == -1}) exitWith {};
+        // Kits left alone for a loadout whose second event never came (fnc_onPreLoadoutSet).
+        private _cutOff = !isNil {_unit getVariable QGVAR(loadoutSetState)};
+
+        if (!_cutOff && {(values _pending) findIf {_x isNotEqualTo []} == -1}) exitWith {};
 
         [_unit] call FUNC(convertKits);
     }, EFAK_REQUEST_TIMEOUT, []] call CBA_fnc_addPerFrameHandler;

@@ -25,6 +25,10 @@ params ["_unit"];
 
 if (isNull _unit || {!local _unit}) exitWith {};
 
+// A loadout is being set on the unit right now. What its kits hold is not in the restore queue yet; fnc_onLoadoutSet
+// puts it there and calls this again.
+if (CBA_missionTime < ((_unit getVariable [QGVAR(loadoutSetState), []]) param [2, -1])) exitWith {};
+
 // Kit contents set up in the Eden editor, handed over by the unit's attribute at mission start.
 // They wait for the kits in the restore queue like the contents of any other loadout.
 private _editorKits = _unit getVariable QGVAR(editorKits);

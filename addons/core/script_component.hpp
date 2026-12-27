@@ -93,6 +93,9 @@
 // Long enough for a remote owner or a unit that becomes the player a few frames later, short
 // enough that a prototype picked up from a crate afterwards gets the default contents.
 #define EFAK_RESTORE_TIMEOUT        30
+// How long a loadout may take between CBA's two events around it (fnc_onPreLoadoutSet, fnc_onLoadoutSet), in seconds.
+// Its kits are left alone meanwhile. A script that dies in between must not leave them "being prepared" for good.
+#define EFAK_LOADOUT_SET_TIMEOUT    10
 // How long after the player gets a new unit (respawn) its kits are checked against the bodies.
 #define EFAK_DEDUPE_WINDOW          60
 
