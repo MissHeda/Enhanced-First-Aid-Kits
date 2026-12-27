@@ -1,4 +1,4 @@
-// EFAK 1.4.4 + ACM Extended 1.3 - automatic in-game test. Paste into the debug console, Local Exec, in SP.
+// EFAK 1.4.7 + ACM Extended 1.5.0 - automatic in-game test. Paste into the debug console, Local Exec, in SP.
 // Changes the player's inventory and adds then removes one test loadout in ACE Arsenal.
 // Result: hint, RPT ("EFAK-TEST") and clipboard.
 0 spawn {
@@ -61,6 +61,46 @@
     ["tank stays in kit", ((magazinesAmmo player) findIf {"OxygenTank" in (_x select 0)}) < 0 && {([player, "ACME_OxygenTank_425"] call ACME_fnc_itemCount) > 0}] call _check;
     ["syringe in kit counted", ([player, "ACME_Syringe_10"] call ACME_fnc_itemCount) > 0] call _check;
     ["AED in kit counted", ([player, "ACME_AED"] call ACME_fnc_itemCount) > 0] call _check;
+
+    // ACME 1.5.0, stock medical filters. Leave a tourniquet in the kit so it never empties.
+    private _batteries = call ACME_fnc_ventBatteryItems;
+    private _litters = ["ACME_SKED_Item", "ACME_TestZone_Talon"];
+    private _small = ["ACME_DragStraps", "ACME_GasMaskFilter"];
+    {
+        private _type = _x;
+        private _expected = _small + _batteries;
+        if (_type != "efak_IFAK") then {_expected append _litters};
+        private _missing = _expected select {!(([_type, _x] call efak_core_fnc_isItemAllowed) select 0)};
+        ["ACME equipment and battery charges accepted by " + _type, _missing isEqualTo [], str count _missing] call _check;
+    } forEach ["efak_IFAK", "efak_AFAK", "efak_MFAK", "efak_MFAKPlus"];
+    ["NarcBox still rejects batteries", !((["efak_NarcBox", "ACME_VentBattery_37"] call efak_core_fnc_isItemAllowed) select 0)] call _check;
+    ["medical filter still rejects maps", !(([_kit, "ItemMap"] call efak_core_fnc_isItemAllowed) select 0)] call _check;
+    [_kit, [["ACE_tourniquet", 1]]] call efak_core_fnc_setContents;
+    ["Talon still subject to capacity", !(([_kit, "ACME_TestZone_Talon", 10] call efak_core_fnc_canPackItem) select 0)] call _check;
+    private _gear = _litters + _small + ["ACME_BloodWarmer", "ACME_Ventilator", "ACME_TempusPro_Item", "ACME_HPMK"];
+    {
+        player removeItems _x;
+        player addItemToBackpack _x;
+        private _packed = [player, _kit, _x] call efak_core_fnc_packItem;
+        ["pack " + _x, _packed == 1 && {!(_x in items player)}] call _check;
+        player removeItems _x;
+    } forEach (_gear + ["ACME_VentBattery_37"]);
+
+    private _tree = [_kit] call efak_core_fnc_getContentsTree;
+    [_kit, _tree] call efak_core_fnc_restoreContents;
+    sleep 1;
+    private _listed = [player, 0] call ACME_fnc_itemList;
+    {
+        ["lay out from kit " + _x, [player, _x] call acme_sked_fnc_canLayOutItem] call _check;
+    } forEach _litters;
+    {
+        ["restored and listed " + _x, _x in _listed && {([player, _x, false] call ACME_fnc_itemCount) == 1}] call _check;
+        ["take once " + _x, [player, _x] call ACME_fnc_itemTake && {!([player, _x] call ACME_fnc_itemTake)}] call _check;
+    } forEach _gear;
+    private _battery = [player, _patient, _batteries] call ACME_fnc_treatmentSupplyTake;
+    ["restored battery retains 37% charge", ([_battery param [1, ""]] call ACME_fnc_ventBatteryCharge) == 37, str _battery] call _check;
+    if (_battery isNotEqualTo []) then {[_battery, false] call ACME_fnc_treatmentSupplyRefund};
+    ["battery debited once", ([player, _patient, _batteries] call ACME_fnc_treatmentSupplyTake) isEqualTo []] call _check;
 
     // Sealed IV start kits packed in a kit (EFAK 1.4.4, EFAK_Packs): count as what they hold, opened in the kit
     private _pack = "ACME_IVStartKit_16g";
